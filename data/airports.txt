@@ -1,0 +1,19 @@
+HAN|Hà Nội
+SGN|TP. Hồ Chí Minh
+DAD|Đà Nẵng
+PQC|Phú Quốc
+CXR|Nha Trang
+DLI|Đà Lạt
+HPH|Hải Phòng
+HUI|Huế
+BKK|Bangkok
+SIN|Singapore
+ICN|Seoul
+NRT|Tokyo
+TPE|Đài Bắc
+HKG|Hồng Kông
+CDG|Paris
+LHR|London
+SFO|San Francisco
+SYD|Sydney
+MEL|Melbourne

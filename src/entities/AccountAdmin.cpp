@@ -1,0 +1,70 @@
+#include "entities/AccountAdmin.h"
+#include "utils/GenID.h"
+#include <iostream>
+#include <algorithm>
+
+// Constructor: Không cần truyền ID, sẽ tự động sinh ra
+AccountAdmin::AccountAdmin(const std::string& username,
+                           const std::string& passwordPlain,
+                           const std::string& fullName,
+                           const std::string& phone, const std::string& email)
+    : Account(IdGenerator::generateAdminId(), username, passwordPlain, Role::Admin, fullName, phone, email) {
+    // Constructor của AccountAdmin, gọi constructor của lớp cơ sở Account
+}
+
+
+// Chuyển đổi đối tượng AccountAdmin thành một dòng string để lưu vào file.
+std::string AccountAdmin::toRecordLine() const {
+    std::string roleStr = std::to_string(static_cast<int>(this->role)); // Truy cập trực tiếp 'role'
+
+    return this->accountId + "|" +
+           this->username + "|" +
+           this->passwordHash + "|" + 
+           roleStr + "|" +
+           this->fullName + "|" +
+           this->phoneNumber + "|" +
+           this->email;
+}
+
+// Tạo đối tượng AccountAdmin từ một dòng string đọc từ file.
+AccountAdmin AccountAdmin::fromRecordLine(const std::string& line) {
+    // Dùng phương pháp phân tích chuỗi thủ công đã thống nhất
+    size_t start = 0;
+    size_t end = line.find('|');
+    
+    // Tách các trường dữ liệu từ chuỗi
+    std::string id = line.substr(start, end - start);
+    start = end + 1;
+    end = line.find('|', start);
+
+    std::string username = line.substr(start, end - start);
+    start = end + 1;
+    end = line.find('|', start);
+
+    std::string passwordHash = line.substr(start, end - start);
+    start = end + 1;
+    end = line.find('|', start);
+
+    // Bỏ qua role vì chúng ta biết đây chắc chắn là Admin
+    start = end + 1;
+    end = line.find('|', start);
+
+    std::string fullName = line.substr(start, end - start);
+    start = end + 1;
+    end = line.find('|', start);
+
+    std::string phone = line.substr(start, end - start);
+    start = end + 1;
+    end = line.length();
+
+    std::string email = line.substr(start, end - start);
+
+    // 1. Tạo một đối tượng Admin tạm thời. Mật khẩu "temp" sẽ bị ghi đè.
+    AccountAdmin admin(username, "temp_password", fullName, phone, email);
+
+    // 2. Ghi đè lại ID và passwordHash bằng dữ liệu đã đọc từ file.
+    admin.overrideIdForLoad(id);
+    admin.overridePasswordHashForLoad(passwordHash);
+
+    return admin;
+}
